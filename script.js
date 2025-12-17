@@ -234,11 +234,11 @@ function showStatsPanel(email) {
     const progressPercent = Math.min(100, (xpProgress / XP_PER_LEVEL) * 100);
     const progLevel = PROGRESSION_LEVELS[stats.progressionLevel];
     return `
-        <div style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); padding:12px; border-radius:10px; margin-bottom:14px; text-align:center; color:#000; font-size:0.9rem;">
-            <div style="margin-bottom:8px; color:${progLevel.color}; font-weight:600;">🎯 ${progLevel.name}</div>
-            <div>⭐ Рівень ${stats.level} | XP: ${stats.xp} | 🔥 Серія: ${stats.streak}</div>
-            <div style="background: rgba(0,0,0,0.2); height:6px; border-radius:3px; margin-top:6px; overflow:hidden;">
-                <div style="background: linear-gradient(180deg,#6d28d9,#4c1d95); height:100%; width:${progressPercent}%;"></div>
+        <div class="stats-panel">
+            <div class="stats-panel-title" style="color:${progLevel.color};">🎯 ${progLevel.name}</div>
+            <div class="stats-panel-content">⭐ Рівень ${stats.level} | XP: ${stats.xp} | 🔥 Серія: ${stats.streak}</div>
+            <div class="xp-progress">
+                <div class="xp-bar" style="width:${progressPercent}%;"></div>
             </div>
         </div>
     `;
@@ -249,13 +249,12 @@ function showDetailedStats(email) {
     const stats = getOrInitUserStats(email);
     const topicsCompleted = stats.topicsCompleted || {};
     const totalProblemsCompleted = Object.values(topicsCompleted).reduce((sum, count) => sum + count, 0);
-    const topicsCompletedCount = Object.keys(topicsCompleted).length;
     
     let topicsHtml = topics.map(t => {
         const count = topicsCompleted[t.id] || 0;
-        return `<div style="padding:8px; background:rgba(255,255,255,0.04); border-radius:6px; margin:4px 0; display:flex; justify-content:space-between;">
-            <span>${t.name}</span>
-            <span style="color:#6d28d9; font-weight:600;">${count} рівнів</span>
+        return `<div class="topic-item">
+            <span class="topic-item-name">${t.name}</span>
+            <span class="topic-item-count">${count} рівнів</span>
         </div>`;
     }).join("");
 
@@ -267,28 +266,28 @@ function showDetailedStats(email) {
             <h2>📊 Статистика</h2>
             
             <div style="background: linear-gradient(135deg, rgba(109,40,217,0.15), rgba(76,29,149,0.15)); border: 1px solid rgba(109,40,217,0.3); padding:16px; border-radius:12px; margin:16px 0;">
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
-                    <div style="background:rgba(255,255,255,0.08); padding:12px; border-radius:8px; text-align:center;">
-                        <div style="color:#888; font-size:0.8rem;">Рівень</div>
-                        <div style="color:#6d28d9; font-size:1.8rem; font-weight:800;">${stats.level}</div>
+                <div class="stats-grid">
+                    <div class="stats-item">
+                        <div class="stats-item-label">Рівень</div>
+                        <div class="stats-item-value">${stats.level}</div>
                     </div>
-                    <div style="background:rgba(255,255,255,0.08); padding:12px; border-radius:8px; text-align:center;">
-                        <div style="color:#888; font-size:0.8rem;">Всього XP</div>
-                        <div style="color:#6d28d9; font-size:1.8rem; font-weight:800;">${stats.xp}</div>
+                    <div class="stats-item">
+                        <div class="stats-item-label">Всього XP</div>
+                        <div class="stats-item-value">${stats.xp}</div>
                     </div>
-                    <div style="background:rgba(255,255,255,0.08); padding:12px; border-radius:8px; text-align:center;">
-                        <div style="color:#888; font-size:0.8rem;">Серія</div>
-                        <div style="color:#ff6b6b; font-size:1.8rem; font-weight:800;">🔥 ${stats.streak}</div>
+                    <div class="stats-item">
+                        <div class="stats-item-label">Серія</div>
+                        <div class="stats-item-value" style="color:#ff6b6b;">🔥 ${stats.streak}</div>
                     </div>
-                    <div style="background:rgba(255,255,255,0.08); padding:12px; border-radius:8px; text-align:center;">
-                        <div style="color:#888; font-size:0.8rem;">Завдань</div>
-                        <div style="color:#6d28d9; font-size:1.8rem; font-weight:800;">${totalProblemsCompleted * 5}</div>
+                    <div class="stats-item">
+                        <div class="stats-item-label">Завдань</div>
+                        <div class="stats-item-value">${totalProblemsCompleted * 5}</div>
                     </div>
                 </div>
             </div>
 
-            <div style="background:rgba(255,255,255,0.04); padding:12px; border-radius:8px; margin:12px 0;">
-                <h3 style="margin:0 0 10px 0; color:#999;">Прогрес по темам:</h3>
+            <div class="topic-performance">
+                <h3>Прогрес по темам:</h3>
                 ${topicsHtml}
             </div>
 
@@ -313,7 +312,7 @@ function openTopicsMenu() {
     currentScreen = "topics";
     const stats = currentUserEmail ? getOrInitUserStats(currentUserEmail) : null;
     const statsPanel = stats ? showStatsPanel(currentUserEmail) : "";
-    const statsBtn = stats ? `<button onclick="showDetailedStats('${currentUserEmail}')" style="width:100%; padding:10px; background:rgba(109,40,217,0.2); border:1px solid rgba(109,40,217,0.4); color:#000; border-radius:6px; margin-bottom:12px; cursor:pointer; font-weight:500;">📊 Моя статистика</button>` : "";
+    const statsBtn = stats ? `<button onclick="showDetailedStats('${currentUserEmail}')" class="stats-btn">📊 Моя статистика</button>` : "";
     
     // Adaptive learning recommendations
     let adaptiveInfo = "";
@@ -321,9 +320,9 @@ function openTopicsMenu() {
         const weakTopics = getWeakTopics(currentUserEmail);
         if (weakTopics.length > 0) {
             const topWeak = weakTopics[0];
-            adaptiveInfo = `<div style="background:linear-gradient(135deg, rgba(239,68,68,0.15), rgba(220,38,38,0.15)); border:1px solid rgba(239,68,68,0.3); padding:12px; border-radius:8px; margin-bottom:12px;">
-                <div style="color:#000; font-size:0.85rem; font-weight:600;">🎯 Рекомендуємо повторити:</div>
-                <div style="color:#000; margin-top:6px; font-size:0.9rem;"><strong>${topWeak.name}</strong> (Точність: ${topWeak.accuracy}%)</div>
+            adaptiveInfo = `<div class="recommendation-box">
+                <div class="recommendation-title">🎯 Рекомендуємо повторити:</div>
+                <div class="recommendation-text"><strong>${topWeak.name}</strong> (Точність: ${topWeak.accuracy}%)</div>
             </div>`;
         }
     }
@@ -335,7 +334,7 @@ function openTopicsMenu() {
         const nextXp = stats.progressionLevel === "beginner" ? PROGRESSION_LEVELS.intermediate.minXp : stats.progressionLevel === "intermediate" ? PROGRESSION_LEVELS.advanced.minXp : null;
         if (nextLevel && nextXp) {
             const xpNeeded = Math.max(0, nextXp - stats.xp);
-            progressionInfo = `<div style="background:rgba(255,255,255,0.04); padding:10px; border-radius:8px; margin-bottom:12px; text-align:center; color:#000; font-size:0.85rem;">
+            progressionInfo = `<div class="progression-info">
                 📈 До рівня "<strong>${nextLevel}</strong>": ${xpNeeded} XP
             </div>`;
         }
@@ -353,9 +352,9 @@ function openTopicsMenu() {
             ${statsBtn}
             <h2>📚 Обери тему</h2>
             <div class="topics-grid">
-                ${topics.map((t, idx) => {
-        const preview = tasks[t.id].slice(0, 3);
-        return `
+                ${topics.map((t) => {
+                    const preview = [generateTask(t.id), generateTask(t.id), generateTask(t.id)];
+                    return `
                         <div class="topic-card" onclick="openLevels('${t.id}', '${t.name}')">
                             <h3>${t.name}</h3>
                             <p>30 завдань</p>
@@ -364,7 +363,7 @@ function openTopicsMenu() {
                             </div>
                         </div>
                     `;
-    }).join("")}
+                }).join("")}
             </div>
         </main>
     `;
@@ -535,20 +534,6 @@ const taskGenerators = {
         }
     },
 
-    logic: () => {
-        const questions = [
-            { q: "Що більше: 9 чи 7?", a: 9 },
-            { q: "Скільки кутів має квадрат?", a: 4 },
-            { q: "2+2*2 = ?", a: 6 },
-            { q: "Скільки сторін у трикутнику?", a: 3 },
-            { q: "Скільки днів у тижні?", a: 7 },
-            { q: "12 ÷ 3 = ?", a: 4 },
-            { q: "5 × 5 = ?", a: 25 },
-            { q: "Що менше: 15 чи 20?", a: 15 }
-        ];
-        return questions[Math.floor(Math.random() * questions.length)];
-    },
-
     mixed: () => {
         // Get random topic (excluding mixed itself)
         const allTopics = topics.filter(t => t.id !== 'mixed');
@@ -565,27 +550,8 @@ function generateTasks(topicId, count) {
     return Array.from({length: count}, () => generateTask(topicId));
 }
 
-const tasks = {
-    add: [],
-    sub: [],
-    mul: [],
-    div: [],
-    fractions: [],
-    linear_eq: [],
-    quadratic: [],
-    powers: [],
-    perimeter: [],
-    area: [],
-    volume: [],
-    trigonometry: [],
-    logic: [],
-    mixed: []
-};
-
-// Initialize with some pre-generated tasks for preview
-topics.forEach(t => {
-    tasks[t.id] = generateTasks(t.id, 30);
-});
+// Tasks are generated on-demand instead of pre-initialized
+const tasks = {};
 
 function startLevel(topicId, levelNumber) {
     currentScreen = "tasks";
@@ -649,7 +615,7 @@ function showCompletion(topicId, levelNumber) {
         
         if (result.progressionUnlocked) {
             const progLevel = PROGRESSION_LEVELS[result.newProgressionLevel];
-            progressionMsg = `<div style="color:${progLevel.color}; font-size:1rem; margin:16px 0; padding:12px; background:rgba(255,255,255,0.08); border-radius:8px; font-weight:600;">
+            progressionMsg = `<div class="completion-level-message" style="color:${progLevel.color}; background:rgba(255,255,255,0.08); border:1px solid ${progLevel.color};">
                 🎊 РІВЕНЬ РОЗБЛОКОВАНИЙ: ${progLevel.name}! 🎊
             </div>`;
         }
